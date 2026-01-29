@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إكس أو الرياضيات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            direction: rtl;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+            font-weight: 900;
+            animation: bounce 1s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            25% { transform: translateY(-15px); }
+            50% { transform: translateY(-5px); }
+            75% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .game-set-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .set-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .set-dot.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scale(1.3);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .player {
+            padding: 1rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .player.active {
+            transform: scale(1.05);
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .player-x {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .player-o {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .player-symbol {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .player-label {
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .question-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 1.2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-label {
+            font-weight: 700;
+            color: #d63031;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .question {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.2rem;
+            color: #2d3436;
+            font-weight: 700;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+        }
+
+        .answer-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+            color: #2d3436;
+            position: relative;
+            overflow: hidden;
+            padding: 0.8rem;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-btn:active:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .answer-btn.x {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .answer-btn.o {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .answer-btn.winning {
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        .right-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-width: 450px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 15px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+            color: #2d3436;
+            position: relative;
+        }
+
+        .cell::before {
+            content: attr(data-question-num);
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #667eea;
+            background: #f0f0f0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .cell.x::before,
+        .cell.o::before {
+            opacity: 0;
+        }
+
+        .cell:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            background: #f8f9fa;
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+        }
+
+        .cell.x {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .cell.o {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .cell.winning {
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+
+        .status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .status.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .status.win {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #155724;
+        }
+
+        .status.draw {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #856404;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        button.control-btn {
+            font-family: 'Cairo', sans-serif;
+            padding: 0.8rem 1.8rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            padding: 1.2rem;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .score {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .game-board {
+                max-width: 100%;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .cell {
+                font-size: 2.5rem;
+            }
+
+            .player-symbol {
+                font-size: 1.5rem;
+            }
+
+            .question {
+                font-size: 1rem;
+            }
+
+            .answer-btn {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 إكس أو الرياضيات 🔢</h1>
+            <p class="subtitle">
+                <span>المجموعة 1 من 3 - أجب على السؤال واختر مربعك!</span>
+            </p>
+            <div class="game-set-indicator">
+                <div class="set-dot active" id="dot1"></div>
+                <div class="set-dot" id="dot2"></div>
+                <div class="set-dot" id="dot3"></div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-section">
+                <div class="player-info">
+                    <div class="player player-x active" id="playerX">
+                        <div class="player-symbol">✖</div>
+                        <div class="player-label">اللاعب ✖</div>
+                    </div>
+                    <div class="player player-o" id="playerO">
+                        <div class="player-symbol">◯</div>
+                        <div class="player-label">اللاعب ◯</div>
+                    </div>
+                </div>
+
+                <div class="question-section" id="questionSection">
+                    <div class="question-label">❓ السؤال الرياضي</div>
+                    <div class="question" id="question">ما هي عملية إضافة الأعداد؟</div>
+                </div>
+
+                <div class="answers-grid" id="answersGrid">
+                    <button class="answer-btn" onclick="checkAnswer(this, 0)">الجمع</button>
+                    <button class="answer-btn" onclick="checkAnswer(this, 1)">الطرح</button>
+                    <button class="answer-btn" onclick="checkAnswer(this, 2)">الضرب</button>
+                </div>
+
+                <div class="score-board">
+                    <div class="score">
+                        <div class="score-label">✖ الفوز</div>
+                        <div class="score-value" id="scoreX">0</div>
+                    </div>
+                    <div class="score">
+                        <div class="score-label">التعادل</div>
+                        <div class="score-value" id="scoreDraw">0</div>
+                    </div>
+                    <div class="score">
+                        <div class="score-label">◯ الفوز</div>
+                        <div class="score-value" id="scoreO">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <div class="game-board" id="gameBoard">
+                    <button class="cell" onclick="makeMove(0)" id="cell-0" data-question-num="١"></button>
+                    <button class="cell" onclick="makeMove(1)" id="cell-1" data-question-num="٢"></button>
+                    <button class="cell" onclick="makeMove(2)" id="cell-2" data-question-num="٣"></button>
+                    <button class="cell" onclick="makeMove(3)" id="cell-3" data-question-num="٤"></button>
+                    <button class="cell" onclick="makeMove(4)" id="cell-4" data-question-num="٥"></button>
+                    <button class="cell" onclick="makeMove(5)" id="cell-5" data-question-num="٦"></button>
+                    <button class="cell" onclick="makeMove(6)" id="cell-6" data-question-num="٧"></button>
+                    <button class="cell" onclick="makeMove(7)" id="cell-7" data-question-num="٨"></button>
+                    <button class="cell" onclick="makeMove(8)" id="cell-8" data-question-num="٩"></button>
+                </div>
+
+                <div class="status" id="status"></div>
+
+                <div class="controls">
+                    <button class="control-btn reset-btn" onclick="resetGame()">🔄 لعبة جديدة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 27 unique questions - enough for 3 complete games (9 cells x 3 games)
+        const allQuestions = [
+            // Game 1 - Set 1 (Questions 0-8)
+            {
+                question: "ما هي عملية إضافة الأعداد؟",
+                answers: ["الجمع", "الطرح", "الضرب"],
+                correct: 0
+            },
+            {
+                question: "ما هي عملية تكرار العدد؟",
+                answers: ["القسمة", "الضرب", "الطرح"],
+                correct: 1
+            },
+            {
+                question: "شكل له أربعة أضلاع متساوية؟",
+                answers: ["مثلث", "دائرة", "مربع"],
+                correct: 2
+            },
+            {
+                question: "عدد الزوايا في المثلث؟",
+                answers: ["أربعة", "ثلاثة", "خمسة"],
+                correct: 1
+            },
+            {
+                question: "شكل ليس له زوايا؟",
+                answers: ["دائرة", "مستطيل", "مربع"],
+                correct: 0
+            },
+            {
+                question: "ما هو نصف قطر الدائرة × ٢؟",
+                answers: ["المحيط", "القطر", "المساحة"],
+                correct: 1
+            },
+            {
+                question: "عكس عملية الجمع؟",
+                answers: ["الضرب", "الطرح", "القسمة"],
+                correct: 1
+            },
+            {
+                question: "١٠٠ سنتيمتر يساوي؟",
+                answers: ["متر", "كيلومتر", "مليمتر"],
+                correct: 0
+            },
+            {
+                question: "خط مستقيم له بداية ونهاية؟",
+                answers: ["قطعة", "شعاع", "مستقيم"],
+                correct: 0
+            },
+            
+            // Game 2 - Set 2 (Questions 9-17)
+            {
+                question: "عدد أضلاع المستطيل؟",
+                answers: ["ثلاثة", "أربعة", "خمسة"],
+                correct: 1
+            },
+            {
+                question: "عملية تقسيم العدد إلى أجزاء متساوية؟",
+                answers: ["القسمة", "الجمع", "الضرب"],
+                correct: 0
+            },
+            {
+                question: "الزاوية القائمة تساوي؟",
+                answers: ["٤٥ درجة", "٩٠ درجة", "١٨٠ درجة"],
+                correct: 1
+            },
+            {
+                question: "شكل له ثلاثة أضلاع؟",
+                answers: ["مثلث", "مربع", "خماسي"],
+                correct: 0
+            },
+            {
+                question: "١٠٠٠ متر يساوي؟",
+                answers: ["كيلومتر", "سنتيمتر", "مليمتر"],
+                correct: 0
+            },
+            {
+                question: "مجموع زوايا المثلث؟",
+                answers: ["٩٠ درجة", "١٨٠ درجة", "٣٦٠ درجة"],
+                correct: 1
+            },
+            {
+                question: "العدد الأولي من الأعداد التالية؟",
+                answers: ["٤", "٧", "٩"],
+                correct: 1
+            },
+            {
+                question: "نصف العدد ١٠؟",
+                answers: ["٥", "٢٠", "١٥"],
+                correct: 0
+            },
+            {
+                question: "شكل له خمسة أضلاع؟",
+                answers: ["مربع", "خماسي", "سداسي"],
+                correct: 1
+            },
+            
+            // Game 3 - Set 3 (Questions 18-26)
+            {
+                question: "محيط الدائرة يحسب باستخدام؟",
+                answers: ["باي π", "الجذر", "التربيع"],
+                correct: 0
+            },
+            {
+                question: "عدد الأضلاع في السداسي؟",
+                answers: ["خمسة", "ستة", "سبعة"],
+                correct: 1
+            },
+            {
+                question: "الكسر ½ يساوي؟",
+                answers: ["نصف", "ربع", "ثلث"],
+                correct: 0
+            },
+            {
+                question: "مجموع زوايا المربع؟",
+                answers: ["١٨٠ درجة", "٢٧٠ درجة", "٣٦٠ درجة"],
+                correct: 2
+            },
+            {
+                question: "العدد الزوجي من الأعداد التالية؟",
+                answers: ["٧", "٨", "٩"],
+                correct: 1
+            },
+            {
+                question: "مساحة المربع تحسب من؟",
+                answers: ["الضلع × الضلع", "الضلع + الضلع", "الضلع ÷ ٢"],
+                correct: 0
+            },
+            {
+                question: "١٠ ملليمتر يساوي؟",
+                answers: ["سنتيمتر", "متر", "كيلومتر"],
+                correct: 0
+            },
+            {
+                question: "الزاوية المستقيمة تساوي؟",
+                answers: ["٩٠ درجة", "١٨٠ درجة", "٣٦٠ درجة"],
+                correct: 1
+            },
+            {
+                question: "خط له بداية وليس له نهاية؟",
+                answers: ["قطعة", "شعاع", "مستقيم"],
+                correct: 1
+            }
+        ];
+
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let gameState = ['', '', '', '', '', '', '', '', ''];
+        let currentQuestion = null;
+        let selectedCell = null;
+        let scores = { X: 0, O: 0, draw: 0 };
+        let usedCells = [false, false, false, false, false, false, false, false, false];
+        let currentGameSet = 0; // Track which set of questions (0, 1, or 2)
+        let gamesPlayed = 0; // Track number of complete games
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+            [0, 4, 8], [2, 4, 6] // diagonals
+        ];
+
+        function getCellQuestion(cellIndex) {
+            // Calculate which question to use based on current game set
+            const questionIndex = (currentGameSet * 9) + cellIndex;
+            return allQuestions[questionIndex];
+        }
+
+        function showQuestion(cellIndex) {
+            currentQuestion = getCellQuestion(cellIndex);
+            document.getElementById('question').textContent = currentQuestion.question;
+            
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+            
+            currentQuestion.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(btn, index);
+                answersGrid.appendChild(btn);
+            });
+
+            document.getElementById('questionSection').style.animation = 'fadeIn 0.5s ease-out';
+        }
+
+        function checkAnswer(btn, index) {
+            const allButtons = document.querySelectorAll('.answer-btn');
+            allButtons.forEach(b => b.disabled = true);
+
+            if (index === currentQuestion.correct) {
+                btn.style.background = 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)';
+                btn.style.transform = 'scale(1.1)';
+                
+                setTimeout(() => {
+                    if (selectedCell !== null) {
+                        executeMove(selectedCell);
+                    }
+                }, 500);
+            } else {
+                // Wrong answer - show correct answer and switch turns
+                btn.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)';
+                btn.style.color = 'white';
+                
+                const correctBtn = allButtons[currentQuestion.correct];
+                correctBtn.style.background = 'linear-gradient(135dx, #84fab0 0%, #8fd3f4 100%)';
+                
+                setTimeout(() => {
+                    // Switch to other player
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    updatePlayerIndicator();
+                    
+                    // Hide question section
+                    document.getElementById('questionSection').style.display = 'none';
+                    document.getElementById('answersGrid').style.display = 'none';
+                    selectedCell = null;
+                    
+                    // Reset button styles
+                    allButtons.forEach(b => {
+                        b.disabled = false;
+                        b.style.background = 'white';
+                        b.style.color = '#2d3436';
+                        b.style.transform = 'scale(1)';
+                    });
+                }, 2000);
+            }
+        }
+
+        function makeMove(cellIndex) {
+            if (gameState[cellIndex] !== '' || !gameActive) {
+                return;
+            }
+
+            selectedCell = cellIndex;
+            document.getElementById('questionSection').style.display = 'block';
+            document.getElementById('answersGrid').style.display = 'grid';
+            showQuestion(cellIndex); // Pass the cell index to get its specific question
+        }
+
+        function executeMove(cellIndex) {
+            gameState[cellIndex] = currentPlayer;
+            const cell = document.getElementById(`cell-${cellIndex}`);
+            cell.textContent = currentPlayer === 'X' ? '✖' : '◯';
+            cell.classList.add(currentPlayer.toLowerCase());
+            cell.disabled = true;
+            cell.style.position = 'relative';
+
+            checkResult();
+
+            if (gameActive) {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updatePlayerIndicator();
+            }
+
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('answersGrid').style.display = 'none';
+            selectedCell = null;
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningCombination = null;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    roundWon = true;
+                    winningCombination = [a, b, c];
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                const status = document.getElementById('status');
+                status.textContent = `🎉 فاز اللاعب ${currentPlayer === 'X' ? '✖' : '◯'}!`;
+                status.className = 'status win show';
+                gameActive = false;
+                
+                scores[currentPlayer]++;
+                updateScores();
+
+                winningCombination.forEach(index => {
+                    document.getElementById(`cell-${index}`).classList.add('winning');
+                });
+                
+                gamesPlayed++;
+                return;
+            }
+
+            if (!gameState.includes('')) {
+                const status = document.getElementById('status');
+                status.textContent = '🤝 تعادل!';
+                status.className = 'status draw show';
+                gameActive = false;
+                scores.draw++;
+                updateScores();
+                gamesPlayed++;
+                return;
+            }
+        }
+
+        function updatePlayerIndicator() {
+            document.getElementById('playerX').classList.toggle('active', currentPlayer === 'X');
+            document.getElementById('playerO').classList.toggle('active', currentPlayer === 'O');
+        }
+
+        function updateScores() {
+            document.getElementById('scoreX').textContent = scores.X;
+            document.getElementById('scoreO').textContent = scores.O;
+            document.getElementById('scoreDraw').textContent = scores.draw;
+        }
+
+        function updateGameSetIndicator() {
+            const gameNumber = currentGameSet + 1;
+            const subtitle = document.querySelector('.subtitle span');
+            if (gameNumber <= 3) {
+                subtitle.textContent = `المجموعة ${gameNumber} من 3 - أجب على السؤال واختر مربعك!`;
+            } else {
+                subtitle.textContent = `انتهت جميع الأسئلة! اضغط لعبة جديدة للبدء من جديد`;
+            }
+            
+            // Update dots
+            document.querySelectorAll('.set-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentGameSet);
+            });
+        }
+
+        function resetGame() {
+            currentPlayer = 'X';
+            gameActive = true;
+            gameState = ['', '', '', '', '', '', '', '', ''];
+            selectedCell = null;
+
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.textContent = '';
+                cell.className = 'cell';
+                cell.disabled = false;
+            });
+
+            const status = document.getElementById('status');
+            status.classList.remove('show');
+
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('answersGrid').style.display = 'none';
+
+            updatePlayerIndicator();
+            
+            // Move to next question set if game was completed
+            if (gamesPlayed > 0) {
+                currentGameSet = (currentGameSet + 1) % 3; // Cycle through 0, 1, 2
+                gamesPlayed = 0;
+            }
+            
+            updateGameSetIndicator();
+        }
+
+        // Initialize
+        updatePlayerIndicator();
+        updateGameSetIndicator();
+        document.getElementById('questionSection').style.display = 'none';
+        document.getElementById('answersGrid').style.display = 'none';
+    </script>
+</body>
+</html>
